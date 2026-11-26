@@ -113,8 +113,6 @@ Visual design isn't graded, but most design rules are really accessibility and r
 
 The tests check structure and heading order, every piece of supplied content word for word, rendering with JavaScript off, SEO tags, the JSON-LD graph, keyboard use, the phone menu with JavaScript off, phone layout and tap sizes, and axe in both colour schemes.
 
-_Live checks (schema.org validator, Google Rich Results Test, Lighthouse over HTTPS, test suite against the live install): to be added after deploy._
-
 ### Fixed along the way
 
 - The editor flagged two blocks as "invalid content" (HTML comments inside block markup; hand-added image attributes). Fixed by matching each block's saved output exactly and adding the image hints on output with a `render_block` filter.
