@@ -2,7 +2,6 @@
 
 A one-page website for Dr Alex Rivera, a fictional clinical psychologist and trainer, built as a custom Gutenberg block theme for the Psychwire Lead Web Developer assessment.
 
-- **Live site:** _link to be added after deploy_
 - **No plugins.** Everything the page needs (course data, SEO tags, structured data, starter content) is in the theme.
 - **No JavaScript.** The theme loads no script files; all content is rendered on the server and works with JavaScript switched off.
 - **No build step.** Copy the folder, activate the theme, done.
@@ -22,7 +21,7 @@ A one-page website for Dr Alex Rivera, a fictional clinical psychologist and tra
 
 ```bash
 cd wp-content/themes
-git clone https://github.com/<user>/psychwire-assessment.git psychwire-assessment
+git clone https://github.com/enarxi/psychwire-assessment.git psychwire-assessment
 ```
 
 Then activate **Psychwire Assessment** in Appearance → Themes.
