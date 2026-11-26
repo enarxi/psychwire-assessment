@@ -1,0 +1,18 @@
+# Dependencies (install with `composer install` / `npm install`)
+/vendor/
+/node_modules/
+
+# Test output
+/test-results/
+/playwright-report/
+/blob-report/
+/.lighthouseci/
+
+# Build output
+*.zip
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

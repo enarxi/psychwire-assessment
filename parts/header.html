@@ -1,0 +1,31 @@
+<!-- wp:group {"className":"ar-site-header","style":{"spacing":{"padding":{"top":"var:preset|spacing|40","bottom":"var:preset|spacing|40"}}},"layout":{"type":"constrained","contentSize":"66rem"}} -->
+<div class="wp-block-group ar-site-header" style="padding-top:var(--wp--preset--spacing--40);padding-bottom:var(--wp--preset--spacing--40)">
+	<!-- wp:group {"className":"ar-site-header__bar","layout":{"type":"flex","flexWrap":"nowrap","justifyContent":"space-between","verticalAlignment":"center"}} -->
+	<div class="wp-block-group ar-site-header__bar">
+		<!-- wp:site-title {"level":0} /-->
+
+		<!-- wp:navigation {"overlayMenu":"never","ariaLabel":"Main","className":"ar-nav-desktop","layout":{"type":"flex","flexWrap":"wrap","justifyContent":"right"},"style":{"spacing":{"blockGap":"var:preset|spacing|30"}}} -->
+			<!-- wp:navigation-link {"label":"About","url":"#about","kind":"custom","isTopLevelLink":true} /-->
+			<!-- wp:navigation-link {"label":"Courses","url":"#courses","kind":"custom","isTopLevelLink":true} /-->
+			<!-- wp:navigation-link {"label":"Contact","url":"#contact","kind":"custom","isTopLevelLink":true} /-->
+		<!-- /wp:navigation -->
+
+		<!-- wp:details {"summary":"Menu","className":"ar-nav-mobile"} -->
+		<details class="wp-block-details ar-nav-mobile"><summary>Menu</summary>
+			<!-- wp:group {"className":"ar-drawer","layout":{"type":"flex","orientation":"vertical","justifyContent":"stretch"}} -->
+			<div class="wp-block-group ar-drawer">
+				<!-- wp:navigation {"overlayMenu":"never","ariaLabel":"Main","layout":{"type":"flex","orientation":"vertical"},"style":{"spacing":{"blockGap":"0"}}} -->
+					<!-- wp:navigation-link {"label":"About","url":"#about","kind":"custom","isTopLevelLink":true} /-->
+					<!-- wp:navigation-link {"label":"Courses","url":"#courses","kind":"custom","isTopLevelLink":true} /-->
+					<!-- wp:navigation-link {"label":"Contact","url":"#contact","kind":"custom","isTopLevelLink":true} /-->
+				<!-- /wp:navigation -->
+
+				<!-- wp:pattern {"slug":"psychwire-assessment/menu-contact"} /-->
+			</div>
+			<!-- /wp:group -->
+		</details>
+		<!-- /wp:details -->
+	</div>
+	<!-- /wp:group -->
+</div>
+<!-- /wp:group -->

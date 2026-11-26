@@ -1,0 +1,16 @@
+{
+	"name": "psychwire-assessment-theme-tests",
+	"private": true,
+	"description": "End-to-end and accessibility tests for the psychwire-assessment theme. Dev only; the theme itself has no build step.",
+	"license": "GPL-2.0-or-later",
+	"scripts": {
+		"test": "playwright test",
+		"test:report": "playwright show-report"
+	},
+	"devDependencies": {
+		"@axe-core/playwright": "^4.10.0",
+		"@fontsource-variable/source-sans-3": "^5.3.1",
+		"@fontsource-variable/source-serif-4": "^5.3.1",
+		"@playwright/test": "^1.50.0"
+	}
+}

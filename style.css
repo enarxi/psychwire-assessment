@@ -1,0 +1,740 @@
+/*
+Theme Name:        Psychwire Assessment
+Theme URI:         https://github.com/
+Author:            Vencent Domingo
+Description:       One-page block theme for Dr Alex Rivera, clinical psychologist and trainer. Built for the Psychwire Lead Web Developer assessment. No plugins, no build step, all content rendered on the server.
+Version:           1.1.0
+Requires at least: 6.5
+Tested up to:      7.1
+Requires PHP:      8.1
+License:           GPL-2.0-or-later
+License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain:       psychwire-assessment
+*/
+
+/*
+ * Only what theme.json cannot express lives here.
+ * Colours, type scale, spacing and layout widths are in theme.json.
+ * Styler rule IDs are noted next to each rule (see README).
+ */
+
+/* ---------- Tokens ---------- */
+
+:root {
+	--ar-border: oklch(0% 0 0 / 0.1);          /* C5 alpha border */
+	--ar-image-edge: oklch(0% 0 0 / 0.08);     /* C5 image outline */
+	--ar-radius: 12px;
+	--ar-radius-inner: max(0px, calc(var(--ar-radius) - var(--wp--preset--spacing--40))); /* L7 */
+	--ar-focus: 3px solid var(--wp--preset--color--accent);
+	--ar-dur-fast: 140ms;                      /* M14 */
+	--ar-ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* M11 */
+	/* Hero band: the sage 30 colour, stepped in L only (C2, C3). */
+	--ar-band-from: oklch(38.5% 0.035 176.3);
+	--ar-band-to: oklch(45% 0.045 172);
+	--ar-on-band: oklch(97% 0.007 88.6);
+	/* Course cards: badge tint from the sub colour; one raised-shadow token (M16). */
+	--ar-badge-bg: oklch(38.5% 0.035 176.3 / 0.08);
+	--ar-badge-border: oklch(38.5% 0.035 176.3 / 0.18);
+	--ar-border-strong: oklch(0% 0 0 / 0.18);
+	--ar-shadow-raised: 0 14px 28px -14px oklch(25% 0.03 176 / 0.35);
+	--ar-surface-hover: var(--wp--preset--color--surface);
+	/* Secondary text role: the text colour, lighter in L only (C2). */
+	--ar-text-muted: oklch(48% 0.03 176.3);
+}
+
+/* C6: dark mode keeps the same roles with lighter-surface depth, no pure black or white. */
+@media (prefers-color-scheme: dark) {
+	:root {
+		--wp--preset--color--base: oklch(26.1% 0.016 176.4);
+		--wp--preset--color--surface: oklch(30.5% 0.018 176.4);
+		--wp--preset--color--contrast: oklch(93.7% 0.010 87.5);
+		--wp--preset--color--heading: oklch(84.4% 0.032 168.2);
+		--wp--preset--color--accent: oklch(71.5% 0.118 44.8);
+		--ar-border: oklch(100% 0 0 / 0.12);
+		--ar-image-edge: oklch(100% 0 0 / 0.1);
+		--ar-band-from: oklch(32% 0.024 176.4);   /* a step lighter than the page (C6) */
+		--ar-band-to: oklch(38% 0.032 172);
+		--ar-on-band: oklch(93.7% 0.010 87.5);
+		--ar-badge-bg: oklch(84.4% 0.032 168.2 / 0.12);
+		--ar-badge-border: oklch(84.4% 0.032 168.2 / 0.24);
+		--ar-border-strong: oklch(100% 0 0 / 0.22);
+		--ar-shadow-raised: 0 14px 28px -14px oklch(0% 0 0 / 0.5);
+		--ar-surface-hover: oklch(34% 0.02 176.4);  /* C6: lighter surface = raised in dark mode */
+		--ar-text-muted: oklch(80% 0.012 87.5);
+		color-scheme: dark;
+	}
+}
+
+/* ---------- Typography ---------- */
+
+/*
+ * Size-matched local fallbacks (L10). While the web fonts load, Arial and Georgia are scaled
+ * to the same width and line metrics, so text does not jump when the real fonts swap in.
+ * Values measured in the browser against the shipped WOFF2 files (2026-11-25).
+ */
+@font-face {
+	font-family: "Source Sans 3 Fallback";
+	src: local("Arial");
+	size-adjust: 92.16%;
+	ascent-override: 110.67%;
+	descent-override: 43.4%;
+	line-gap-override: 0%;
+}
+@font-face {
+	font-family: "Source Serif 4 Fallback";
+	src: local("Georgia");
+	size-adjust: 93.87%;                       /* re-measured at weight 600 */
+	ascent-override: 110.79%;
+	descent-override: 36.22%;
+	line-gap-override: 0%;
+}
+
+html {
+	font-kerning: normal;                      /* T1 */
+	font-size-adjust: from-font;               /* T5 */
+	-webkit-text-size-adjust: 100%;
+}
+
+h1, h2, h3 {
+	text-wrap: balance;                        /* T6 */
+	hyphens: manual;                           /* T13 */
+}
+
+p {
+	text-wrap: pretty;                         /* T6 */
+	max-width: 65ch;                           /* T4 */
+}
+
+.wp-block-post-excerpt__excerpt,
+.ar-about p {
+	hyphens: auto;                             /* T13 */
+	hyphenate-limit-chars: 6 3 3;
+}
+
+a {
+	text-decoration-thickness: from-font;      /* T9 */
+	text-underline-offset: 0.2em;
+	text-decoration-skip-ink: auto;
+}
+
+.ar-email,
+.ar-email a,
+.ar-email-link {
+	overflow-wrap: anywhere;                   /* T13 */
+}
+
+sup, sub {                                     /* T10 */
+	font-size: 0.75em;
+	line-height: 0;
+	position: relative;
+	vertical-align: baseline;
+}
+sup { top: -0.5em; }
+sub { bottom: -0.25em; }
+
+/* ---------- Accessibility helpers ---------- */
+
+.skip-link {
+	position: absolute;
+	inset-inline-start: var(--wp--preset--spacing--30);
+	inset-block-start: var(--wp--preset--spacing--30);
+	z-index: 100;
+	padding: 0.75rem 1rem;
+	background: var(--wp--preset--color--contrast);
+	color: var(--wp--preset--color--base);
+	border-radius: 8px;
+	transform: translateY(-200%);
+}
+.skip-link:focus {
+	transform: none;
+}
+
+:where(a, button, .wp-block-button__link):focus-visible {   /* U2 */
+	outline: var(--ar-focus);
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+
+/* Sections are jump targets from the nav; keep their headings clear of the viewport edge. */
+:where(section[id], main[id]) {
+	scroll-margin-top: var(--wp--preset--spacing--40);
+}
+
+/* ---------- Header ---------- */
+
+.ar-site-header .wp-block-site-title a,
+.ar-site-header .wp-block-navigation a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;                          /* U1 */
+	padding-inline: 0.5rem;
+}
+
+/* U2: nav links have no underline (a nav bar is a known pattern, U25); hover turns them
+   the accent colour. Core's navigation CSS sets `color: inherit`, which beats the
+   theme.json :hover style, so it is repeated here. */
+.ar-site-header .wp-block-navigation a:hover {
+	color: var(--wp--preset--color--accent);
+}
+
+/* L5: pull the padded links back so their text lines up with the content edge below. */
+.ar-site-header .wp-block-site-title a {
+	margin-inline-start: -0.5rem;
+}
+.ar-nav-desktop .wp-block-navigation__container {
+	margin-inline: -0.5rem;                    /* both sides: works side by side and when the nav wraps below */
+}
+
+/*
+ * Phone menu: links in a row on wider screens, an icon button on phones.
+ * The button is a <details>/<summary>, so it opens and closes with no JavaScript
+ * and browsers announce it as an expandable button. "Menu" stays in the HTML as its name.
+ */
+.ar-nav-mobile {
+	display: none;
+	position: relative;
+	margin: 0;
+}
+
+@media (max-width: 781px) {
+	.ar-site-header nav.ar-nav-desktop {      /* beats core's .wp-block-navigation display rule */
+		display: none;
+	}
+	.ar-nav-mobile {
+		display: block;
+	}
+}
+
+.ar-nav-mobile > summary {
+	--ar-icon: var(--wp--preset--color--heading);
+	position: relative;
+	display: block;
+	inline-size: 44px;                         /* U1 */
+	block-size: 44px;
+	margin-inline-end: -10px;                  /* L5: icon lines up with the content edge */
+	overflow: hidden;
+	border-radius: 8px;
+	color: transparent;                        /* hides the word visually; it stays the accessible name */
+	font-size: 1px;
+	white-space: nowrap;
+	list-style: none;
+	cursor: pointer;
+}
+.ar-nav-mobile > summary::-webkit-details-marker {
+	display: none;
+}
+.ar-nav-mobile > summary::before {
+	content: "";
+	position: absolute;
+	inset: 0;                                  /* whole 44px target stays tappable above the drawer */
+	background: var(--ar-icon);
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 7h16M4 12h16M4 17h16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 24px 24px no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 7h16M4 12h16M4 17h16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 24px 24px no-repeat; /* L8: 24px icon */
+}
+.ar-nav-mobile[open] > summary::before {
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.ar-nav-mobile > summary:focus-visible {
+	outline: var(--ar-focus);
+	outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+	.ar-nav-mobile > summary:hover {
+		--ar-icon: var(--wp--preset--color--accent);
+	}
+}
+
+/*
+ * The open menu: a drawer that slides in from the right, full height, with a dimmed
+ * backdrop. Still no JavaScript: the drawer is the <details> content, the X is the
+ * <summary> icon drawn above the drawer, and the backdrop is the <summary>'s ::after,
+ * so tapping the dimmed area also closes the menu.
+ * Stacking (no element here creates a stacking context): backdrop 99, drawer 100, X 101.
+ */
+.ar-drawer {
+	position: fixed;
+	inset-block: 0;
+	inset-inline-end: 0;
+	z-index: 100;
+	inline-size: min(20rem, 85vw);
+	block-size: 100vh;
+	block-size: 100dvh;                        /* L12 */
+	padding-block: calc(var(--wp--preset--spacing--40) + 44px + var(--wp--preset--spacing--40)) var(--wp--preset--spacing--50);
+	padding-block-end: max(var(--wp--preset--spacing--50), env(safe-area-inset-bottom)); /* L11 */
+	padding-inline: var(--wp--preset--spacing--40);
+	overflow-y: auto;
+	gap: var(--wp--preset--spacing--40);
+	background: var(--wp--preset--color--surface);
+	border-inline-start: 1px solid var(--ar-border); /* C5 */
+	box-shadow: var(--ar-shadow-raised);
+}
+
+.ar-nav-mobile[open] > summary::after {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: 99;
+	background: oklch(20% 0.02 176 / 0.45);
+	cursor: default;
+}
+.ar-nav-mobile > summary::before {
+	z-index: 101;                              /* the X stays above the drawer */
+}
+
+/* No page scrolling behind the open drawer. */
+body:has(.ar-nav-mobile[open]) {
+	overflow: hidden;
+}
+
+/* Links as large rows (U1, U20: easy thumb targets). */
+.ar-drawer .wp-block-navigation,
+.ar-drawer .wp-block-navigation__container,
+.ar-drawer .wp-block-navigation-item {
+	inline-size: 100%;
+}
+.ar-site-header .ar-drawer .wp-block-navigation a {
+	display: flex;
+	inline-size: 100%;
+	min-block-size: 52px;
+	margin-inline: 0;
+	padding-inline: var(--wp--preset--spacing--30);
+	border-radius: 8px;
+	font-size: var(--wp--preset--font-size--large);
+}
+.ar-drawer .wp-block-navigation-item + .wp-block-navigation-item {
+	border-block-start: 1px solid var(--ar-border);
+}
+
+/* Email at the foot of the drawer, in thumb reach. */
+.ar-drawer > .ar-drawer__contact {          /* beats core's .is-layout-flex > :is(*, div) { margin: 0 } */
+	margin-block-start: auto;
+}
+.ar-drawer__contact .wp-block-button,
+.ar-drawer__contact .wp-block-button__link {
+	inline-size: 100%;
+	justify-content: center;
+}
+
+/* Slide in from the right (M14: 280ms, ease-out; M1: from the side it opens on). */
+@media (prefers-reduced-motion: no-preference) {
+	.ar-nav-mobile[open] .ar-drawer {
+		transition: transform 280ms var(--ar-ease-out);
+	}
+	.ar-nav-mobile[open] > summary::after {
+		transition: opacity 280ms var(--ar-ease-out);
+	}
+	@starting-style {
+		.ar-nav-mobile[open] .ar-drawer {
+			transform: translateX(100%);
+		}
+		.ar-nav-mobile[open] > summary::after {
+			opacity: 0;
+		}
+	}
+}
+
+/* ---------- About ---------- */
+
+/* The bio fills its wide column; a larger size keeps lines near 65 characters (T4, T8). */
+.ar-about__bio {
+	max-width: none;
+	font-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+	line-height: 1.55;
+}
+
+/* ---------- Hero ---------- */
+
+/*
+ * Full-width sage band (the 30 colour, C1) with a wave at the bottom.
+ * The cut-out photo stands on the bottom edge, in front of the wave.
+ */
+.ar-hero {
+	position: relative;
+	isolation: isolate;
+	overflow: clip;
+	color: var(--ar-on-band);
+	background-color: var(--ar-band-from);
+	background-image: linear-gradient(135deg, var(--ar-band-from), var(--ar-band-to));
+	background-image: linear-gradient(in oklab 135deg, var(--ar-band-from), var(--ar-band-to)); /* C4 */
+}
+
+.ar-hero h1,
+.ar-hero p {
+	color: var(--ar-on-band);
+}
+
+/* Job title in sentence case, a step below the name (unslop: no tracked caps labels). */
+.ar-hero__role {
+	font-size: var(--wp--preset--font-size--large);
+	font-weight: 400;
+	line-height: 1.4;
+}
+
+/*
+ * Signature: a short "pause" line under the name and under each section heading.
+ * The page's one recurring mark (unslop signature); decorative, so it is CSS only.
+ */
+.ar-hero h1::after,
+main h2.wp-block-heading::after {
+	content: "";
+	display: block;
+	width: 4rem;
+	height: 3px;
+	/*
+	 * The same 12px from the letters' baseline to the line at every heading size (U17: one
+	 * mark, one spacing). The heading box already ends ~0.225em below the baseline
+	 * (Source Serif 4 at line-height 1.15), so that part is subtracted; it can go negative.
+	 */
+	margin-block-start: calc(0.75rem - 0.225em);
+	border-radius: 3px;
+	background: currentColor;
+	opacity: 0.7;
+}
+
+/*
+ * L1: the line belongs to its heading. Browsers give headings a default bottom margin
+ * (0.67em/0.83em) that stacked on top of the gap and left the line floating. Remove it,
+ * then use one gap after the line, about twice the space above it.
+ */
+.ar-hero h1,
+main h2.wp-block-heading {
+	margin-block-start: 0;                     /* section padding alone sets the gap between sections */
+	margin-block-end: 0;
+}
+.ar-hero h1 + *,
+main h2.wp-block-heading + * {
+	margin-block-start: 1.5rem;                /* 24px from the line to cards and buttons */
+}
+/* Text after a line has its own space above the capitals (~6px), so start it closer: still 24px by eye. */
+.ar-hero h1 + p,
+main h2.wp-block-heading + p {
+	margin-block-start: 1.125rem;
+}
+/* The email link's 0.5rem tap padding adds the rest. */
+main h2.wp-block-heading + p.ar-contact__email {
+	margin-block-start: 0.4375rem;
+}
+
+/*
+ * One equal gap between sections (L1, U17; unslop: 80–128px for landing pages):
+ * each section's top padding (spacing 80: 64px on phones to 96px on desktop) is the only
+ * space. Core's Columns block keeps a 1.75em bottom margin and last paragraphs keep theirs;
+ * these leaked out of the sections and made the gaps uneven, so they are removed.
+ */
+.ar-hero__columns,
+.ar-about__columns,
+.ar-about__bio,
+.ar-contact__email {
+	margin-block-end: 0;
+}
+
+/*
+ * The wave is the page background colour, masked to a curve, so it matches light and dark mode.
+ * It sits in front of the photo and covers its cropped bottom (stool, laptop, hands).
+ * The curve is highest on the left, where the photo is, and dips to the right.
+ */
+.ar-hero::after {
+	content: "";
+	position: absolute;
+	inset-inline: 0;
+	inset-block-end: -1px;
+	z-index: 2;
+	height: clamp(6rem, 3rem + 8vw, 9rem);
+	background: var(--wp--preset--color--base);
+	pointer-events: none;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cpath d='M0 14C420 0 900 118 1440 52V120H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cpath d='M0 14C420 0 900 118 1440 52V120H0Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+/* Phones: the photo spans the width, so use a flatter, taller wave that covers its bottom evenly. */
+@media (max-width: 781px) {
+	.ar-hero::after {
+		height: 7.5rem;
+		-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cpath d='M0 34C480 14 960 50 1440 22V120H0Z'/%3E%3C/svg%3E");
+		mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cpath d='M0 34C480 14 960 50 1440 22V120H0Z'/%3E%3C/svg%3E");
+	}
+}
+
+.ar-hero__columns {
+	position: relative;
+	z-index: 1;
+}
+
+.ar-hero__text {
+	padding-block-end: var(--wp--preset--spacing--60); /* keeps the text clear of the wave */
+}
+
+.ar-hero__photo {
+	margin: 0;
+}
+
+/*
+ * Cut-out photo: no frame, no crop. The Image block saves its size as an inline style,
+ * so these override it to scale fluidly; aspect-ratio reserves the space (L10).
+ */
+.ar-hero__photo img {
+	display: block;
+	width: 100% !important;
+	max-width: 30rem;                          /* 480px: larger than the 432px file, so slightly soft on 2x screens (Centi's call) */
+	height: auto !important;
+	aspect-ratio: 432 / 698;
+	margin-inline: auto;
+}
+
+/* Phones: the cut-out has no background, so it can run past the side gutters to the screen edges. */
+@media (max-width: 781px) {
+	.ar-hero__photo img {
+		width: calc(100% + 2 * var(--wp--preset--spacing--40)) !important;
+		max-width: none;
+		margin-inline: calc(-1 * var(--wp--preset--spacing--40));
+	}
+}
+
+/* Tablet and up: photo on the left, name on the right. The HTML keeps the name first. */
+@media (min-width: 782px) {
+	.ar-hero__columns {
+		flex-direction: row-reverse;
+		align-items: stretch !important;
+	}
+	.ar-hero__media {
+		align-self: flex-end;
+	}
+	/* L6: lift the centred name slightly above true centre. */
+	.ar-hero__text {
+		padding-block-end: calc(var(--wp--preset--spacing--60) + var(--wp--preset--spacing--40));
+	}
+}
+
+/* ---------- Courses ---------- */
+
+.ar-course-list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.ar-course {
+	position: relative;                        /* U21: anchor for the stretched title link */
+	height: 100%;
+	padding: var(--wp--preset--spacing--40);
+	background: var(--wp--preset--color--surface);
+	border: 1px solid var(--ar-border);        /* C5, L3 */
+	border-radius: var(--ar-radius);
+}
+
+.ar-course .wp-block-post-title a {
+	display: inline-block;
+	padding-block: 0.25rem;                    /* U1: taller hit area without changing layout */
+}
+
+/* U21: the whole card is the title link's hit area; still one link per card. */
+.ar-course .wp-block-post-title a::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: var(--ar-radius);
+}
+
+/* Focus ring goes round the card, not just the title text. */
+.ar-course .wp-block-post-title a:focus-visible {
+	outline: none;
+}
+.ar-course .wp-block-post-title a:focus-visible::after {
+	outline: var(--ar-focus);
+	outline-offset: 3px;
+}
+
+/*
+ * Card order. In the HTML: title, hours, badge, description, so screen readers hear
+ * "6 hours, online" in the brief's order. On screen the badge shows first (title, badge, hours).
+ */
+.ar-course .wp-block-post-title { order: 1; }
+.ar-course__badge { order: 2; }
+.ar-course__hours { order: 3; }
+.ar-course .wp-block-post-excerpt {
+	order: 4;
+	margin-block-start: var(--wp--preset--spacing--20); /* L1: facts grouped, description a step apart */
+}
+
+/* Delivery mode as a quiet pill in the sub colour (C1: not the accent). "online" shows as "Online". */
+.ar-course__badge {
+	display: block;                            /* ::first-letter needs a block box */
+	width: fit-content;
+	align-self: flex-start;
+	margin: 0;
+	padding: 0.3em 0.75em;
+	border: 1px solid var(--ar-badge-border);
+	border-radius: 999px;
+	background: var(--ar-badge-bg);
+	color: var(--wp--preset--color--heading);
+	font-size: 0.875rem;
+	font-weight: 500;
+	line-height: 1.2;
+}
+.ar-course__badge::first-letter {
+	text-transform: uppercase;
+}
+@supports (text-box: trim-both cap alphabetic) {
+	.ar-course__badge {
+		padding-block: 0.45em;
+		text-box: trim-both cap alphabetic;    /* T14 */
+	}
+}
+
+/* Hours as quiet secondary text (a muted mix of the text colour, contrast checked). */
+.ar-course__hours {
+	position: relative;
+	margin: 0;
+	color: var(--ar-text-muted);
+}
+/* A comma only screen readers hear: "6 hours, online", as written in the brief. */
+.ar-course__hours::after {
+	content: ",";
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/*
+ * Card hover (M6, M11, M14, M16): lifts 4px with a soft shadow, 180ms ease-out.
+ * Mouse only; the hover is read from the list item, which does not move, so the
+ * card never slips out from under the pointer. No movement with reduced motion.
+ */
+.ar-course {
+	transition:
+		transform 180ms var(--ar-ease-out),
+		box-shadow 180ms var(--ar-ease-out),
+		border-color var(--ar-dur-fast) ease,
+		background-color var(--ar-dur-fast) ease;
+}
+@media (hover: hover) and (pointer: fine) {
+	.ar-course-list > li:hover .ar-course {
+		transform: translateY(-4px);
+		box-shadow: var(--ar-shadow-raised);
+		border-color: var(--ar-border-strong);
+		background-color: var(--ar-surface-hover);
+	}
+	.ar-course-list > li:hover .wp-block-post-title a {
+		color: var(--wp--preset--color--accent);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.ar-course-list > li:hover .ar-course {
+		transform: none;
+	}
+}
+
+/* ---------- Footer ---------- */
+
+.ar-site-footer {
+	border-block-start: 1px solid var(--ar-border); /* C5 */
+}
+.ar-footer__name {
+	font-family: var(--wp--preset--font-family--serif);
+	font-size: var(--wp--preset--font-size--large);
+	font-weight: 600;
+	color: var(--wp--preset--color--heading);
+}
+.ar-footer__role {
+	color: var(--ar-text-muted);
+}
+.ar-footer p {
+	margin: 0;
+}
+/* Column title as a small serif heading, a step above the links (like the course titles). */
+.ar-footer__title {
+	font-family: var(--wp--preset--font-family--serif);
+	font-size: var(--wp--preset--font-size--large);
+	font-weight: 600;
+	line-height: 1.25;
+	color: var(--wp--preset--color--heading);
+}
+/* Email under her name: a quiet text link (accent, underlined: it sits with text). */
+.ar-footer__email {
+	margin-block-start: var(--wp--preset--spacing--20) !important;
+}
+.ar-footer__email .ar-email-link {
+	font-weight: 500;
+}
+.ar-footer__sections {
+	min-inline-size: 10rem;
+}
+.ar-site-footer .ar-footer {
+	row-gap: var(--wp--preset--spacing--50);   /* L1: stacked on phones, the two columns stay clearly apart */
+}
+.ar-footer .wp-block-navigation a {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 44px;                      /* U1 */
+	min-inline-size: 44px;
+	color: var(--wp--preset--color--contrast);
+	font-size: var(--wp--preset--font-size--medium); /* body size, below the column title */
+	font-weight: 400;
+	text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+	.ar-footer .wp-block-navigation a:hover {
+		color: var(--wp--preset--color--accent);
+	}
+}
+
+/* ---------- Contact ---------- */
+
+/* "Email: hello@example.com", as written in the brief; the address is the mailto link. */
+.ar-contact__email {
+	font-size: var(--wp--preset--font-size--large);
+}
+.ar-email-link {
+	display: inline-block;
+	padding-block: 0.5rem;                     /* U1: 44px+ tall tap area on phones too */
+	font-weight: 600;
+}
+
+/* Buttons (the email in the phone drawer). */
+.wp-block-button__link {
+	min-height: 44px;                          /* U1 */
+	display: inline-flex;
+	align-items: center;
+}
+@supports (text-box: trim-both cap alphabetic) {
+	.wp-block-button__link {
+		text-box: trim-both cap alphabetic;    /* T14 */
+	}
+}
+
+/* ---------- Motion ---------- */
+
+/* M6, M11, M14: press feedback only, transform and colour only. */
+.wp-block-button__link {
+	transition: transform 160ms var(--ar-ease-out);
+}
+.wp-block-button__link:active {
+	transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	a,
+	.wp-block-button__link {
+		transition:
+			color var(--ar-dur-fast) ease,
+			background-color var(--ar-dur-fast) ease,
+			text-decoration-thickness var(--ar-dur-fast) ease,
+			transform 160ms var(--ar-ease-out);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-button__link:active {
+		transform: none;
+	}
+}
